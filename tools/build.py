@@ -4505,8 +4505,10 @@ def build(zip_path, out, logo, dev=False, repo=REPO, stock_flac=False):  # pragm
     with sq.open('rb') as f:
         epoch = struct.unpack_from('<I', f.read(12), 8)[0]
     # -exit-on-error: else a file whose cat fails is packed empty, and the build goes on
+    # -no-xattrs: stock's rootfs carries no xattrs and the pseudo defines none, so a host that
+    # labels the build's directories (SELinux) must not label the repack's root inode.
     run('mksquashfs',out/'empty',newsq,'-pf',pseudo,'-noappend','-exit-on-error','-comp','lzo',
-        '-b','131072','-Xcompression-level','9','-tailends','-mkfs-time',epoch,*rootargs,'-processors','1','-no-progress')
+        '-b','131072','-Xcompression-level','9','-tailends','-mkfs-time',epoch,'-no-xattrs',*rootargs,'-processors','1','-no-progress')
     # All inodes, including demo and the logo, keep name/type/mtime/mode/uid/gid (sizes/offsets shift).
     with subprocess.Popen(['unsquashfs', '-processors', '1', '-pf', '-', str(newsq)], stdout=subprocess.PIPE) as proc:
         stream = need(proc.stdout, 'No output from unsquashfs')
